@@ -1,0 +1,16 @@
+# 賦盈 財務系統 試用版（Fuying Finance, trial edition）
+
+免費試用的工廠財務系統：單據用 LINE 拍照上傳，採購鏈、銷貨鏈一路對到入帳，資產負債表、損益表、現金流量表自己長出來。不用登入，畫面上的公司和數字都是虛構的範例。
+
+- 首頁：https://fuying-finance.github.io/
+- 系統地圖：https://fuying-finance.github.io/map.html
+
+## 怎麼試
+1. 打開首頁，按「開始試用」。不用登入；系統給你一組試用代碼，就是你的那本帳。
+2. 「管理 → 入帳」：確認單據、選科目、入帳，三大表馬上更新。
+3. 按上方「代碼」可以換裝置接著用。
+
+## English
+A free, no-login trial of a factory accounting system. Staff send receipts by LINE, managers follow the purchasing and sales chains, and the balance sheet, income statement and cash flow statement are built from the journal. All company names and figures are fictional sample data. Each visitor gets a trial code that holds their own set of books.
+
+Author: Bin Chang
