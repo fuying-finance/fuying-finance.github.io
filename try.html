@@ -58,7 +58,12 @@ footer{display:flex;align-items:center;gap:8px;min-width:0}
 .bt{padding:clamp(8px,1.3vh,13px) clamp(10px,1.2vw,20px);border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:700;font-size:clamp(12px,.5vw + 1.2vh,16px);white-space:nowrap}
 .bt.pri{background:var(--g1);color:#111;border-color:var(--g1)}
 .bt.go{margin-left:auto;border-color:var(--g3);color:var(--g1)}
+.bt.lock{color:var(--mut);border-style:dashed;cursor:default}
+.bt.ask{background:#06c755;border-color:#06c755;color:#fff}
+.bt.go[hidden]+.bt.go[hidden]+.bt.ask{margin-left:auto}
+[hidden]{display:none!important}
 .by{color:#6f6a60;font-size:12px;white-space:nowrap}
+@media (max-width:420px){footer{gap:5px}.bt{padding:8px 9px;font-size:12px}}
 @media (orientation:portrait){
  header{flex-wrap:wrap;row-gap:6px}nav{flex-basis:100%;max-width:none;margin:0}
  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
@@ -86,7 +91,7 @@ footer{display:flex;align-items:center;gap:8px;min-width:0}
  <main>
   <section class="pn" aria-label="範例單據">
    <h1 id="q"></h1>
-   <p class="hint">點單據，它自己入帳。不用登入，資料不會離開這個畫面。</p>
+   <p class="hint">點單據，它自己入帳。不用登入、不收你的資料，只匿名計算被點了幾次。</p>
    <div class="slips" id="slips"></div>
   </section>
   <section class="pn res" aria-label="算好的結果" aria-live="polite">
@@ -100,7 +105,9 @@ footer{display:flex;align-items:center;gap:8px;min-width:0}
  <footer>
   <button class="bt pri" id="all">全部入帳</button>
   <button class="bt" id="re">重來</button>
-  <a class="bt go" href="./">用自己的單據試 →</a>
+  <a class="bt go" id="adv" href="./" hidden>進階版 →</a>
+  <span class="bt go lock" id="lock" hidden></span>
+  <a class="bt ask" id="ask" href="https://line.me/R/ti/p/%40146lkrfy" target="_blank" rel="noopener">LINE 問我</a>
   <span class="by">Bin Chang</span>
  </footer>
 </div>
@@ -113,6 +120,16 @@ var D={
  edu:{q:'這一班<em>賺多少</em>？',n:'這一班賺',s:[['學費 12 人',57600],['教材收入',4800],['講師鐘點',-24000],['場地',-9000],['教材印刷',-3300],['點心',-900]]}
 };
 var K=['svc','mfg','new','edu'],k='mfg',done=[],cur={i:0,o:0,n:0},raf=0;
+/* 進階版要先玩過 NEED 張才開；玩過哪幾張只記在這台裝置 */
+var NEED=12,API='https://script.google.com/macros/s/AKfycbx6eiyBTP7xsNH4zchwqDm-8Ire582naCxJaR28oeilc7hGAT2uUpnMpHLeLmuKlMQx/exec';
+var seen={},q={},opened={},fin={},timer=0;
+try{(JSON.parse(localStorage.getItem('fy-try')||'[]')||[]).forEach(function(x){seen[x]=1})}catch(e){}
+function nSeen(){return Object.keys(seen).length}
+function ev(key,n){q[key]=(q[key]||0)+(n||1);clearTimeout(timer);timer=setTimeout(flush,6000)}
+function flush(){var l=Object.keys(q).map(function(x){return[x,q[x]]});if(!l.length)return;q={};try{fetch(API,{method:'POST',keepalive:true,credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'ev',l:l})}).catch(function(){})}catch(e){}}
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});
+function gate(){var n=nSeen(),open=n>=NEED,mf=k==='mfg';$('adv').hidden=!(mf&&open);$('lock').hidden=!(mf&&!open);$('lock').textContent='進階版：差 '+(NEED-n)+' 張';}
+function mark(j){var id=k+j;if(seen[id])return;var was=nSeen();seen[id]=1;try{localStorage.setItem('fy-try',JSON.stringify(Object.keys(seen)))}catch(e){}if(was<NEED&&nSeen()>=NEED)ev('all:unlock')}
 var $=function(id){return document.getElementById(id)},fmt=function(v){return Math.round(v).toLocaleString('en-US')};
 function tot(){var i=0,o=0;D[k].s.forEach(function(x,j){if(done[j]){if(x[1]>0)i+=x[1];else o-=x[1]}});return{i:i,o:o,n:i-o}}
 function show(c){$('oi').textContent=fmt(c.i);$('oo').textContent=fmt(c.o);$('on').textContent=(c.n<0?'−':'')+fmt(Math.abs(c.n))}
@@ -122,6 +139,7 @@ function run(){
  (function step(now){var p=still?1:Math.min(1,(now-t0)/420),e=1-Math.pow(1-p,3);cur={i:from.i+(t.i-from.i)*e,o:from.o+(t.o-from.o)*e,n:from.n+(t.n-from.n)*e};show(cur);if(p<1)raf=requestAnimationFrame(step);else{cur=t;show(t)}})(t0);
  var all=D[k].s.reduce(function(a,x){return a+Math.abs(x[1])},0);$('ba').style.width=(t.i/all*100)+'%';$('bb').style.width=(t.o/all*100)+'%';
  var c=done.filter(Boolean).length,n=D[k].s.length,say=$('say');
+ if(c===n&&!fin[k]){fin[k]=1;ev(k+':done')}gate();
  say.className='say'+(c===n?' ok':'');say.textContent=c===n?n+' 張單據 → 3 個數字，沒有人打字。':c?c+' / '+n+' 張已入帳':'還沒有單據入帳';
 }
 function draw(){
@@ -130,10 +148,11 @@ function draw(){
  $('slips').innerHTML=D[k].s.map(function(x,j){var inn=x[1]>0;return '<button class="sl '+(inn?'in':'out')+(done[j]?' done':'')+'" data-j="'+j+'" aria-pressed="'+!!done[j]+'" aria-label="'+x[0]+' '+(inn?'收入':'支出')+' '+fmt(Math.abs(x[1]))+'"><i></i><b>'+x[0]+'</b><span>'+(inn?'+':'−')+fmt(Math.abs(x[1]))+'</span></button>'}).join('');
  run();
 }
-function pick(v,keep){if(K.indexOf(v)<0)v='mfg';k=v;done=[];cur={i:0,o:0,n:0};if(!keep)history.replaceState(null,'','#'+k);draw()}
-$('slips').addEventListener('click',function(e){var b=e.target.closest('.sl');if(!b)return;var j=+b.dataset.j;done[j]=!done[j];b.classList.toggle('done',!!done[j]);b.setAttribute('aria-pressed',!!done[j]);if(done[j]){b.classList.remove('fly');void b.offsetWidth;b.classList.add('fly')}run()});
+function pick(v,keep){if(K.indexOf(v)<0)v='mfg';k=v;done=[];cur={i:0,o:0,n:0};if(!opened[k]){opened[k]=1;ev(k+':open')}if(!keep)history.replaceState(null,'','#'+k);draw()}
+$('slips').addEventListener('click',function(e){var b=e.target.closest('.sl');if(!b)return;var j=+b.dataset.j;done[j]=!done[j];b.classList.toggle('done',!!done[j]);b.setAttribute('aria-pressed',!!done[j]);if(done[j]){b.classList.remove('fly');void b.offsetWidth;b.classList.add('fly');mark(j);ev(k+':tap')}run()});
 document.querySelector('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)pick(b.dataset.k)});
-$('all').onclick=function(){D[k].s.forEach(function(x,j){done[j]=true});draw()};
+$('all').onclick=function(){var n=0;D[k].s.forEach(function(x,j){if(!done[j])n++;done[j]=true;mark(j)});if(n)ev(k+':tap',n);draw()};
+$('adv').onclick=function(){ev('all:adv');flush()};$('ask').onclick=function(){ev('all:contact');flush()};
 $('re').onclick=function(){pick(k,true)};
 addEventListener('hashchange',function(){pick(location.hash.slice(1),true)});
 pick(location.hash.slice(1)||'mfg',true);
