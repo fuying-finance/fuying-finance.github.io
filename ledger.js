@@ -251,6 +251,9 @@ const CSS=`.lg{display:flex;flex-direction:column;gap:8px;height:100%;min-height
 @media (orientation:portrait){.lg .ar.acr{grid-template-columns:12px minmax(0,1fr) auto 5.4em}.lg .ar.acr .sm.n{display:none}.lg .rq .sc.ky{display:none}.lg .fg.fa{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px 6px}.lg .fg.fa>label{grid-column:span 2}.lg .fg.fa>label:nth-child(2){grid-column:span 4}.lg .fg.fa input,.lg .fg.fa select{font-size:13px;padding:2px 5px}.lg .fg .ck{align-self:end;min-height:34px}.lg .fg .ckx{display:none}.lg .fm .ajh,.lg .fm #lgaj{display:none}}
 @media (orientation:portrait) and (max-height:660px){.lg .fg input,.lg .fg select{min-height:30px;padding:2px 6px}.lg .fg{gap:4px 8px}.lg .fg label{font-size:11px;gap:1px}.lg .fm{gap:4px}.lg .fm .pis{display:none}.lg .bt.pri{min-height:30px}}
 
+/* 試用版：自己用 LINE 傳的單據，左邊一條金線 */
+.lg .ar.acr.own{border-left:3px solid var(--g1,#f5d27a);padding-left:1px}
+.lg .ar.acr.own .n i{font-size:12px}
 /* 試用版：沒有 LINE 條碼，不留空位 */
 .lg .mdv .mk{padding-right:0!important;min-height:0!important}
 /* v6 月結：折舊＋匯率重估 */
@@ -729,12 +732,12 @@ function mount(el,api,opt){
  const PSL={done:['已入帳','t2'],ready:['可入帳','t4'],wait:['待你確認','t0']};
  function panelPost(p){
   if(!R22)loadRep();
-  const L=inOf(0).slice().sort((a,b)=>'ready,wait,done'.indexOf(pst(a))-'ready,wait,done'.indexOf(pst(b)));
+  const L=inOf(0).slice().sort((a,b)=>(b.own?1:0)-(a.own?1:0)||'ready,wait,done'.indexOf(pst(a))-'ready,wait,done'.indexOf(pst(b)));
   if(!L.find(x=>x.id===psel)){psel=L[0]?L[0].id:'';pmod=''}
   const k={done:0,ready:0,wait:0};L.forEach(x=>k[pst(x)]++);
   paged(p,'po',`<div class="rq"><b class="ct">LINE 單據入帳</b><span class="sm">可入帳 ${k.ready} · 已入帳 ${k.done} · 待確認 ${k.wait}</span></div>`,
-   L.length?L.map(x=>{const s=PSL[pst(x)];return `<button class="ar hk mr acr${x.id===psel?' on':''}" data-po="${esc(x.id)}" aria-pressed="${x.id===psel}"><i class="lp ${BC[x.b]}"></i><span class="z"><b>${esc(x.id)}</b><span class="sm"> ${esc(x.name)} · ${x.cat?CAT[x.cat].n:'未分類'}</span></span><span class="tg ${s[1]}">${s[0]}</span><span class="n">${x.amt?f1(x.amt/1e6):'—'}</span></button>`}):[`<p class="sm">${IN&&IN.err?'讀不到 LINE 單據：'+esc(IN.err):'還沒有單據從 LINE 進來。'}</p>`],
-   '先按「確認無誤」才能入帳 · 金額：百萬盾 · '+esc(srcNote()),
+   L.length?L.map(x=>{const s=PSL[pst(x)];return `<button class="ar hk mr acr${x.own?' own':''}${x.id===psel?' on':''}" data-po="${esc(x.id)}" aria-pressed="${x.id===psel}"><i class="lp ${BC[x.b]}"></i><span class="z"><b>${esc(x.id)}</b><span class="sm"> ${esc(x.name)} · ${x.cat?CAT[x.cat].n:'未分類'}</span></span><span class="tg ${s[1]}">${s[0]}</span><span class="n">${x.amt?(x.own&&x.amt<1e6?'<i>'+Number(x.amt).toLocaleString('en-US')+'</i>':f1(x.amt/1e6)):'—'}</span></button>`}):[`<p class="sm">${IN&&IN.err?'讀不到 LINE 單據：'+esc(IN.err):'還沒有單據從 LINE 進來。'}</p>`],
+   '先按「確認無誤」才能入帳 · 金額：百萬盾，金字＝不到百萬的原金額 · '+esc(srcNote()),
    rs=>rs.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>{psel=b.dataset.po;pmod='';if(!matchMedia(BIG).matches)step=4;draw()}));
  }
  function sidePost(){
@@ -748,7 +751,7 @@ function mount(el,api,opt){
   ${j?`<dl class="mk"><dt>借</dt><dd>${esc(nm(j.dr))}</dd><dt>貸</dt><dd>${esc(nm(j.cr))}</dd><dt>金額</dt><dd class="n">${f1(+j.amt)} 百萬盾 · ${esc(j.date)}</dd></dl><div class="fbt"><button class="bt" data-undo>取消入帳</button><span class="sm">取消後三大表會馬上扣回</span></div>`
   :`<div class="fg"><label class="w2">模塊（LINE 只選到大類，模塊在這裡選）<select id="fp_mod">${ms.map(q=>`<option value="${q.id}"${q.id===pmod?' selected':''}>${q.id} ${esc(q.n)}${q.tmp?'（暫放）':''}</option>`).join('')}</select></label>
   <label>借方科目<select id="fp_dr">${drs.map(a=>`<option value="${a.id}">${a.id} ${esc(a.zh)}</option>`).join('')}</select></label><label>貸方科目<select id="fp_cr">${crs.map(a=>`<option value="${a.id}"${crD&&a.id===crD.id?' selected':''}>${a.id} ${esc(a.zh)}</option>`).join('')}</select></label>
-  <label>金額（百萬盾）<input id="fp_amt" inputmode="decimal" value="${x.amt?Math.round(x.amt)/1e6:''}" placeholder="單據總額 ÷ 1,000,000"></label><label>日期（月/日）<input id="fp_dt" maxlength="5" value="${esc(dt)}"></label></div>
+  <label>金額（百萬盾${x.own&&x.amt?'；單據 '+Number(x.amt).toLocaleString('en-US'):''}）<input id="fp_amt" inputmode="decimal" value="${x.amt?Math.round(x.amt)/1e6:''}" placeholder="單據總額 ÷ 1,000,000"></label><label>日期（月/日）<input id="fp_dt" maxlength="5" value="${esc(dt)}"></label></div>
   <div class="fbt">${st==='ready'?`<button class="bt pri" data-post>入帳</button><button class="bt" data-fin="待確認">改回待確認</button>`:x.st==='完成'?`<button class="bt pri" data-fin="確認無誤">確認無誤</button><button class="bt" data-fin="退回">退回</button>`:`<button class="bt pri" disabled>入帳</button>`}<span class="sm" id="fp_msg" aria-live="polite">${st==='ready'?'借貸各一筆，三大表馬上更新':x.st==='完成'?'試用版你就是財務：先確認，再入帳':'單據還在上傳，先不能入帳'}</span></div>`}
   ${x.iss?`<p class="sm pis">檢查結果：${esc(x.iss).slice(0,120)}</p>`:''}${x.img?`<button class="bt ln" style="align-self:flex-start" data-img>看照片</button>`:''}</div>`;
   const q=s=>box.querySelector(s);q('[data-bk]').onclick=()=>{step=0;draw()};

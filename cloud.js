@@ -70,7 +70,7 @@ let seen=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||Date.now()-seen<20000)return;seen=Date.now();if(LS.get(KDIRTY)==='1')schedule(0);else if(!pushing)pull()});
 /* ---- LINE 單據：自己的（雲端）排前面，後面接範例；確認狀態存在自己的帳裡 ---- */
 const CATU=['未分類','原材料採購','總工務採購','外發加工'];let sig='';
-const toCase=c=>({id:c.id,t:c.t,name:c.kind==='text'?'LINE 文字':'LINE 照片',unit:CATU[c.cat]||CATU[0],cat:c.cat||0,st:'完成',light:c.amt?'🟢':'🟡',
+const toCase=c=>({id:c.id,t:c.t,name:c.kind==='text'?'你傳的文字':'你傳的照片',unit:CATU[c.cat]||CATU[0],cat:c.cat||0,st:'完成',light:c.amt?'🟢':'🟡',
  issues:(c.amt?'讀到金額 '+Number(c.amt).toLocaleString('en-US'):'沒讀到金額，請看照片自己填')+(c.date?'、日期 '+c.date:'')+(c.note?'（'+c.note+'）':''),n:1,fin:'待確認',amt:c.amt,own:1,img:c.img?1:0,sd:c.date||''});
 const sigOf=cs=>cs.map(c=>c.id+':'+c.cat).join(',');
 async function inbox(m){
@@ -86,6 +86,15 @@ setInterval(async()=>{
  const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
  try{const r=await post({a:'inbox'},10000);if(r&&r.ok&&sigOf(r.cases||[])!==sig)insts.forEach(i=>i.reload())}catch(e){}
 },20000);
+/* 從 LINE 切回這一頁時馬上查一次：剛綁定、剛傳的單據不用重新整理就出現 */
+let lastBack=0;
+async function back(){
+ if(!API||!LINE||document.visibilityState!=='visible'||pushing||Date.now()-lastBack<8000)return;
+ const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+ lastBack=Date.now();
+ try{const r=await post({a:'inbox'},10000);if(!r||!r.ok)return;const was=st.line,now=r.line?1:0;if(now!==was||sigOf(r.cases||[])!==sig){st.line=now;paint();insts.forEach(i=>i.reload())}}catch(e){}
+}
+document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);
 Ledger.mock=function(){
  let m=_mock();fresh.push(()=>{m=_mock()});
  const mut=fn=>(...a)=>{const p=m[fn](...a);touch();return p};
