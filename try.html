@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>賦盈 30 秒簡單版：點單據，數字自己算好</title>
+<meta name="description" content="不用登入、不用授權。選你的行業，點一下範例單據，收入、支出、剩下多少馬上算好。服務業、製造業、剛創業、文教業各一個。">
+<link rel="canonical" href="https://fuying-finance.github.io/try.html">
+<meta property="og:title" content="賦盈 30 秒簡單版：點單據，數字自己算好">
+<meta property="og:description" content="不用登入、不用授權。選行業，點單據，三個數字馬上出來。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#09090b">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#09090b;color:#f3efe6;font-family:Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:root{--g1:#f5d27a;--g2:#d4a64a;--g3:#8a6a2a;--in:#5fd48a;--out:#ff6b5a;--pan:#131211;--line:#2a2620;--mut:#b9b2a3;--ac:#f5d27a}
+body[data-k=svc]{--ac:#6fb7ff}body[data-k=mfg]{--ac:#f5d27a}body[data-k=new]{--ac:#5fd48a}body[data-k=edu]{--ac:#ff9ad0}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,1.4vh,14px);padding:max(8px,env(safe-area-inset-top)) clamp(10px,2vw,28px) max(8px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;min-width:0}
+.bd{font-weight:900;font-size:clamp(13px,1.2vw + 1vh,20px);color:var(--g1);white-space:nowrap}
+.bd small{font-weight:600;color:var(--mut);font-size:12px;margin-left:6px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:1;min-width:0;max-width:640px;margin-left:auto}
+nav button{padding:clamp(6px,1.1vh,11px) 4px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:700;font-size:clamp(12px,.6vw + 1.1vh,16px);white-space:nowrap;transition:.2s}
+nav button[aria-pressed=true]{background:var(--ac);color:#111;border-color:var(--ac);box-shadow:0 0 18px -4px var(--ac)}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(8px,1.4vw,20px);min-height:0}
+.pn{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:clamp(10px,1.6vh,20px);min-height:0;min-width:0;display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px)}
+h1{font-size:clamp(17px,1.3vw + 2vh,38px);font-weight:900;line-height:1.15}
+h1 em{font-style:normal;color:var(--ac)}
+.hint{color:var(--mut);font-size:clamp(12px,.4vw + 1.2vh,15px)}
+.slips{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,1vw,12px)}
+.sl{position:relative;border-radius:14px;border:1.5px dashed #4a4336;background:linear-gradient(160deg,#1c1a16,#121110);padding:clamp(6px,1.2vh,14px) clamp(6px,.8vw,12px);display:flex;flex-direction:column;justify-content:space-between;gap:4px;text-align:left;min-width:0;min-height:0;overflow:hidden;transition:transform .18s,border-color .18s,opacity .25s}
+.sl:hover{transform:translateY(-2px);border-color:var(--ac)}
+.sl i{width:clamp(10px,1.6vh,14px);height:clamp(10px,1.6vh,14px);border-radius:50%;display:block}
+.sl.in i{background:var(--in)}.sl.out i{background:var(--out)}
+.sl b{font-size:clamp(12px,.5vw + 1.3vh,17px);font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl span{font:900 clamp(13px,.7vw + 1.7vh,24px) Inter,sans-serif;white-space:nowrap}
+.sl.in span{color:var(--in)}.sl.out span{color:var(--out)}
+.sl.done{border-style:solid;border-color:#2a2620;opacity:.42;transform:scale(.97)}
+.sl.done::after{content:"✓ 已入帳";position:absolute;right:8px;top:6px;font-size:12px;font-weight:700;color:var(--g1)}
+.sl.fly{animation:fly .45s ease}
+@keyframes fly{40%{transform:translateX(18px) scale(1.04);border-color:var(--ac)}}
+.res{justify-content:space-between}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.row label{font-size:clamp(12px,.5vw + 1.3vh,17px);color:var(--mut);font-weight:700;white-space:nowrap}
+.row output{font:900 clamp(20px,1.4vw + 2.6vh,44px) Inter,sans-serif;white-space:nowrap}
+.row.i output{color:var(--in)}.row.o output{color:var(--out)}
+.net{border-top:1px solid var(--line);padding-top:clamp(6px,1.2vh,14px)}
+.net label{color:#f3efe6}
+.net output{font-size:clamp(30px,2.4vw + 4.4vh,84px);color:var(--ac);text-shadow:0 0 28px color-mix(in srgb,var(--ac) 45%,transparent)}
+.bar{height:clamp(8px,1.4vh,14px);border-radius:99px;background:#221f1a;overflow:hidden;display:flex}
+.bar s{display:block;height:100%;transition:width .5s}
+.bar .a{background:var(--in)}.bar .b{background:var(--out)}
+.say{font-size:clamp(12px,.5vw + 1.3vh,17px);font-weight:700;min-height:1.4em;color:var(--mut)}
+.say.ok{color:var(--g1)}
+footer{display:flex;align-items:center;gap:8px;min-width:0}
+.bt{padding:clamp(8px,1.3vh,13px) clamp(10px,1.2vw,20px);border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:700;font-size:clamp(12px,.5vw + 1.2vh,16px);white-space:nowrap}
+.bt.pri{background:var(--g1);color:#111;border-color:var(--g1)}
+.bt.go{margin-left:auto;border-color:var(--g3);color:var(--g1)}
+.by{color:#6f6a60;font-size:12px;white-space:nowrap}
+@media (orientation:portrait){
+ header{flex-wrap:wrap;row-gap:6px}nav{flex-basis:100%;max-width:none;margin:0}
+ main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
+ .by{display:none}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .app{gap:5px;padding-top:5px;padding-bottom:5px}.pn{padding:7px 10px;gap:4px;border-radius:12px}.hint{display:none}
+ nav button{padding:4px}.bt{padding:5px 12px}.sl{padding:4px 8px;border-radius:10px}.sl.done::after{font-size:12px;top:3px}
+ h1{font-size:clamp(15px,4.4vh + .4vw,22px)}.net{padding-top:4px}.bar{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-k="mfg">
+<div class="app">
+ <header>
+  <a class="bd" href="./" aria-label="賦盈 首頁">賦盈<small>30 秒簡單版</small></a>
+  <nav aria-label="選行業">
+   <button data-k="svc" aria-pressed="false">服務業</button>
+   <button data-k="mfg" aria-pressed="true">製造業</button>
+   <button data-k="new" aria-pressed="false">剛創業</button>
+   <button data-k="edu" aria-pressed="false">文教業</button>
+  </nav>
+ </header>
+ <main>
+  <section class="pn" aria-label="範例單據">
+   <h1 id="q"></h1>
+   <p class="hint">點單據，它自己入帳。不用登入，資料不會離開這個畫面。</p>
+   <div class="slips" id="slips"></div>
+  </section>
+  <section class="pn res" aria-label="算好的結果" aria-live="polite">
+   <div class="row i"><label>收入</label><output id="oi">0</output></div>
+   <div class="row o"><label>支出</label><output id="oo">0</output></div>
+   <div class="bar" aria-hidden="true"><s class="a" id="ba" style="width:0"></s><s class="b" id="bb" style="width:0"></s></div>
+   <div class="row net"><label id="nl">剩下</label><output id="on">0</output></div>
+   <p class="say" id="say"></p>
+  </section>
+ </main>
+ <footer>
+  <button class="bt pri" id="all">全部入帳</button>
+  <button class="bt" id="re">重來</button>
+  <a class="bt go" href="./">用自己的單據試 →</a>
+  <span class="by">Bin Chang</span>
+ </footer>
+</div>
+<script>
+(function(){
+var D={
+ svc:{q:'今天這家店<em>賺多少</em>？',n:'今天賺',s:[['客人結帳',3200],['外送平台入帳',1850],['會員儲值',2000],['進貨發票',-1400],['房租（一天）',-900],['水電',-260]]},
+ mfg:{q:'這張訂單<em>賺多少</em>？',n:'這張單賺',s:[['出貨發票',186000],['下腳料出售',3500],['原料請款單',-92000],['外發加工',-21500],['電費',-9200],['包材',-6800]]},
+ new:{q:'這個月還<em>剩多少</em>？',n:'這個月剩',s:[['接案尾款',45000],['顧問費',18000],['共同空間',-6000],['廣告',-3000],['軟體訂閱',-2400],['交通',-1650]]},
+ edu:{q:'這一班<em>賺多少</em>？',n:'這一班賺',s:[['學費 12 人',57600],['教材收入',4800],['講師鐘點',-24000],['場地',-9000],['教材印刷',-3300],['點心',-900]]}
+};
+var K=['svc','mfg','new','edu'],k='mfg',done=[],cur={i:0,o:0,n:0},raf=0;
+var $=function(id){return document.getElementById(id)},fmt=function(v){return Math.round(v).toLocaleString('en-US')};
+function tot(){var i=0,o=0;D[k].s.forEach(function(x,j){if(done[j]){if(x[1]>0)i+=x[1];else o-=x[1]}});return{i:i,o:o,n:i-o}}
+function show(c){$('oi').textContent=fmt(c.i);$('oo').textContent=fmt(c.o);$('on').textContent=(c.n<0?'−':'')+fmt(Math.abs(c.n))}
+function run(){
+ var t=tot(),from={i:cur.i,o:cur.o,n:cur.n},t0=performance.now(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ cancelAnimationFrame(raf);
+ (function step(now){var p=still?1:Math.min(1,(now-t0)/420),e=1-Math.pow(1-p,3);cur={i:from.i+(t.i-from.i)*e,o:from.o+(t.o-from.o)*e,n:from.n+(t.n-from.n)*e};show(cur);if(p<1)raf=requestAnimationFrame(step);else{cur=t;show(t)}})(t0);
+ var all=D[k].s.reduce(function(a,x){return a+Math.abs(x[1])},0);$('ba').style.width=(t.i/all*100)+'%';$('bb').style.width=(t.o/all*100)+'%';
+ var c=done.filter(Boolean).length,n=D[k].s.length,say=$('say');
+ say.className='say'+(c===n?' ok':'');say.textContent=c===n?n+' 張單據 → 3 個數字，沒有人打字。':c?c+' / '+n+' 張已入帳':'還沒有單據入帳';
+}
+function draw(){
+ document.body.dataset.k=k;$('q').innerHTML=D[k].q;$('nl').textContent=D[k].n;
+ document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k)});
+ $('slips').innerHTML=D[k].s.map(function(x,j){var inn=x[1]>0;return '<button class="sl '+(inn?'in':'out')+(done[j]?' done':'')+'" data-j="'+j+'" aria-pressed="'+!!done[j]+'" aria-label="'+x[0]+' '+(inn?'收入':'支出')+' '+fmt(Math.abs(x[1]))+'"><i></i><b>'+x[0]+'</b><span>'+(inn?'+':'−')+fmt(Math.abs(x[1]))+'</span></button>'}).join('');
+ run();
+}
+function pick(v,keep){if(K.indexOf(v)<0)v='mfg';k=v;done=[];cur={i:0,o:0,n:0};if(!keep)history.replaceState(null,'','#'+k);draw()}
+$('slips').addEventListener('click',function(e){var b=e.target.closest('.sl');if(!b)return;var j=+b.dataset.j;done[j]=!done[j];b.classList.toggle('done',!!done[j]);b.setAttribute('aria-pressed',!!done[j]);if(done[j]){b.classList.remove('fly');void b.offsetWidth;b.classList.add('fly')}run()});
+document.querySelector('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)pick(b.dataset.k)});
+$('all').onclick=function(){D[k].s.forEach(function(x,j){done[j]=true});draw()};
+$('re').onclick=function(){pick(k,true)};
+addEventListener('hashchange',function(){pick(location.hash.slice(1),true)});
+pick(location.hash.slice(1)||'mfg',true);
+})();
+</script>
+</body>
+</html>
